@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#11111F" />
+  <meta name="description" content="The In-Between — A private, intimate two-person interactive conversation experience. Two perspectives. One shared story." />
+  <meta name="referrer" content="no-referrer" />
+  <title>The In-Between — Two Perspectives. One Shared Story.</title>
+
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
+
+  <!-- Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/animations.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--rose"></div>
+    <div class="ambient-orb ambient-orb--lavender"></div>
+    <div class="ambient-orb ambient-orb--champagne"></div>
+    <div class="ambient-grain"></div>
+  </div>
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-dimmer" aria-hidden="true"></div>
+
+  <!-- Minimal Top Bar -->
+  <header class="topbar" role="banner">
+    <a href="#/" class="topbar__brand" id="brand-link" aria-label="The In-Between home">
+      <svg class="topbar__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="12.5" cy="16" r="7.5" stroke="#E9B9B5" stroke-width="1.35" stroke-opacity="0.9"/>
+        <circle cx="19.5" cy="16" r="7.5" stroke="#B7A8D5" stroke-width="1.35" stroke-opacity="0.88"/>
+        <circle cx="16" cy="16" r="1.4" fill="#F5F0EA"/>
+      </svg>
+      <span class="topbar__brand-text">The In-Between</span>
+    </a>
+
+    <div class="topbar__controls">
+      <div class="topbar__presence" id="topbar-presence" aria-live="polite">
+        <span class="presence-dot" id="partner-presence-dot"></span>
+        <span id="partner-presence-text">Waiting</span>
+      </div>
+
+      <button type="button" class="icon-btn" id="sound-toggle" aria-label="Toggle ambient sound" aria-pressed="false" title="Toggle ambient sound (off by default)">
+        <svg id="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+        <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <span class="icon-btn__label" id="sound-label">Sound off</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="room-menu-btn" style="display:none;" aria-label="Room options" title="Room options">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="1.4"/>
+          <circle cx="19" cy="12" r="1.4"/>
+          <circle cx="5" cy="12" r="1.4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Chapter Progress Rail -->
+  <nav class="chapter-progress" id="chapter-progress" aria-label="Chapter progress">
+    <div class="chapter-progress__track" id="progress-segments"></div>
+    <div class="chapter-progress__label" id="progress-label"></div>
+  </nav>
+
+  <!-- Main Stage -->
+  <main class="stage" id="app-stage" role="main" aria-live="polite">
+    <div class="view hero enter-fade-up">
+      <p class="eyebrow">Loading</p>
+      <h1 class="display-title">THE IN-BETWEEN</h1>
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <!-- Modal Root -->
+  <div id="modal-root"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

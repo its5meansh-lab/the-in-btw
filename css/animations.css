@@ -1,0 +1,132 @@
+/* ==========================================================================
+   THE IN-BETWEEN — Animations & Restraintful Motion
+   ========================================================================== */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes driftSlow {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(18px, -14px, 0) scale(1.04); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes driftAlt {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-16px, 20px, 0) scale(1.05); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+@keyframes softGlow {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+.ambient-orb--rose {
+  animation: driftSlow 26s ease-in-out infinite;
+}
+
+.ambient-orb--lavender {
+  animation: driftAlt 32s ease-in-out infinite;
+}
+
+.ambient-orb--champagne {
+  animation: softGlow 14s ease-in-out infinite;
+}
+
+.enter-fade-up {
+  animation: fadeUp 0.8s var(--ease-editorial) both;
+}
+
+.enter-fade-in {
+  animation: fadeIn 0.65s var(--ease-editorial) both;
+}
+
+.stagger-1 { animation-delay: 0.08s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.34s; }
+.stagger-4 { animation-delay: 0.48s; }
+.stagger-5 { animation-delay: 0.64s; }
+
+.toast {
+  animation: toastIn 0.36s var(--ease-editorial) both;
+}
+
+.toast.is-leaving {
+  animation: toastOut 0.28s var(--ease-soft) forwards;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ambient-orb--rose,
+  .ambient-orb--lavender,
+  .ambient-orb--champagne {
+    animation: none !important;
+  }
+
+  .answer-card {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .reveal-whisper {
+    opacity: 1 !important;
+  }
+}

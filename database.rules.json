@@ -1,0 +1,280 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      ".read": false,
+      ".write": false,
+      "$roomCode": {
+        ".read": false,
+        ".write": false,
+        ".validate": "$roomCode.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+
+        "meta": {
+          ".read": "auth != null && data.parent().child('members/' + auth.uid).exists()",
+          ".write": "auth != null && ((!data.exists() && newData.child('createdBy').val() === auth.uid) || (data.exists() && data.parent().child('members/' + auth.uid).exists() && newData.child('createdBy').val() === data.child('createdBy').val() && newData.child('code').val() === data.child('code').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('expiresAt').val() === data.child('expiresAt').val() && newData.child('version').val() === data.child('version').val()))",
+          ".validate": "newData.hasChildren(['code', 'createdAt', 'expiresAt', 'createdBy', 'status', 'version'])",
+          "code": {
+            ".validate": "newData.isString() && newData.val() === $roomCode"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 600000"
+          },
+          "expiresAt": {
+            ".validate": "newData.isNumber() && newData.val() > newData.parent().child('createdAt').val() && newData.val() <= newData.parent().child('createdAt').val() + 2592000000"
+          },
+          "createdBy": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
+          },
+          "status": {
+            ".validate": "newData.isString() && (newData.val() === 'lobby' || newData.val() === 'playing' || newData.val() === 'keepsake' || newData.val() === 'closed')"
+          },
+          "version": {
+            ".validate": "newData.isNumber() && newData.val() === 1"
+          },
+          "startedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "completedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "closedBy": {
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+
+        "joinKey": {
+          ".read": "auth != null && (data.parent().child('meta/createdBy').val() === auth.uid || data.parent().child('members/' + auth.uid).exists())",
+          ".write": "auth != null && !data.exists() && newData.parent().child('meta/createdBy').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{12,32}$/)"
+        },
+
+        "joinAttempts": {
+          ".read": false,
+          "$uid": {
+            ".read": false,
+            ".write": "auth != null && $uid === auth.uid && !data.exists()",
+            ".validate": "newData.isString() && root.child('rooms/' + $roomCode + '/joinKey').exists() && newData.val() === root.child('rooms/' + $roomCode + '/joinKey').val() && root.child('rooms/' + $roomCode + '/meta/status').val() !== 'closed' && now < root.child('rooms/' + $roomCode + '/meta/expiresAt').val()"
+          }
+        },
+
+        "memberIndex": {
+          ".read": "auth != null && data.parent().child('members/' + auth.uid).exists()",
+          "A": {
+            ".write": "auth != null && !data.exists() && newData.val() === auth.uid && newData.parent().parent().child('meta/createdBy').val() === auth.uid",
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+          "B": {
+            ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('rooms/' + $roomCode + '/meta').exists() && root.child('rooms/' + $roomCode + '/meta/status').val() !== 'closed' && now < root.child('rooms/' + $roomCode + '/meta/expiresAt').val() && root.child('rooms/' + $roomCode + '/memberIndex/A').val() !== auth.uid && newData.parent().parent().child('joinAttempts/' + auth.uid).val() === root.child('rooms/' + $roomCode + '/joinKey').val()",
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+
+        "members": {
+          ".read": "auth != null && data.child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && ((!data.exists() && ((newData.child('slot').val() === 'A' && newData.parent().parent().child('meta/createdBy').val() === auth.uid && newData.parent().parent().child('memberIndex/A').val() === auth.uid) || (newData.child('slot').val() === 'B' && !root.child('rooms/' + $roomCode + '/memberIndex/B').exists() && root.child('rooms/' + $roomCode + '/memberIndex/A').val() !== auth.uid && root.child('rooms/' + $roomCode + '/meta').exists() && root.child('rooms/' + $roomCode + '/meta/status').val() !== 'closed' && now < root.child('rooms/' + $roomCode + '/meta/expiresAt').val() && newData.parent().parent().child('memberIndex/B').val() === auth.uid && newData.parent().parent().child('joinAttempts/' + auth.uid).val() === root.child('rooms/' + $roomCode + '/joinKey').val()))) || (data.exists() && newData.child('slot').val() === data.child('slot').val() && newData.child('joinedAt').val() === data.child('joinedAt').val()))",
+            ".validate": "newData.hasChildren(['slot', 'name', 'joinedAt', 'ready', 'left'])",
+            "slot": {
+              ".validate": "newData.isString() && (newData.val() === 'A' || newData.val() === 'B')"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 28"
+            },
+            "joinedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "ready": {
+              ".validate": "newData.isBoolean()"
+            },
+            "left": {
+              ".validate": "newData.isBoolean()"
+            },
+            "leftAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+
+        "presence": {
+          ".read": "auth != null && data.parent().child('members/' + auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && (root.child('rooms/' + $roomCode + '/members/' + auth.uid).exists() || newData.parent().parent().child('members/' + auth.uid).exists())",
+            ".validate": "newData.hasChildren(['online', 'lastSeen'])",
+            "online": {
+              ".validate": "newData.isBoolean()"
+            },
+            "lastSeen": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+
+        "progress": {
+          ".read": "auth != null && data.parent().child('members/' + auth.uid).exists()",
+          ".write": "auth != null && (root.child('rooms/' + $roomCode + '/members/' + auth.uid).exists() || (!data.exists() && newData.parent().child('meta/createdBy').val() === auth.uid)) && (!root.child('rooms/' + $roomCode + '/meta/expiresAt').exists() || now < root.child('rooms/' + $roomCode + '/meta/expiresAt').val())",
+          ".validate": "newData.hasChildren(['chapterIndex', 'questionIndex', 'phase', 'updatedAt'])",
+          "chapterIndex": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 6"
+          },
+          "questionIndex": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+          },
+          "phase": {
+            ".validate": "newData.isString() && (newData.val() === 'lobby' || newData.val() === 'answering' || newData.val() === 'reveal' || newData.val() === 'chapter_pause' || newData.val() === 'keepsake')"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "seq": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "continueReady": {
+            "$uid": {
+              ".validate": "newData.isBoolean() && root.child('rooms/' + $roomCode + '/members/' + $uid).exists()"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+
+        "submissions": {
+          ".read": "auth != null && data.parent().child('members/' + auth.uid).exists()",
+          "$qid": {
+            ".validate": "$qid.matches(/^q_[0-6]_[0-1]$/)",
+            "$slot": {
+              ".write": "auth != null && !data.exists() && ($slot === 'A' || $slot === 'B') && root.child('rooms/' + $roomCode + '/memberIndex/' + $slot).val() === auth.uid && root.child('rooms/' + $roomCode + '/meta/status').val() !== 'closed' && now < root.child('rooms/' + $roomCode + '/meta/expiresAt').val()",
+              ".validate": "newData.hasChildren(['submitted', 'skipped', 'submittedAt']) && newData.child('submitted').val() === true && newData.child('skipped').isBoolean() && newData.child('submittedAt').isNumber() && newData.parent().parent().parent().child('answers/' + $qid + '/' + $slot).exists()",
+              "submitted": {
+                ".validate": "newData.val() === true"
+              },
+              "skipped": {
+                ".validate": "newData.isBoolean()"
+              },
+              "submittedAt": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+
+        "answers": {
+          ".read": false,
+          "$qid": {
+            ".read": false,
+            ".validate": "$qid.matches(/^q_[0-6]_[0-1]$/)",
+            "$slot": {
+              ".read": "auth != null && ($slot === 'A' || $slot === 'B') && (root.child('rooms/' + $roomCode + '/memberIndex/' + $slot).val() === auth.uid || (root.child('rooms/' + $roomCode + '/members/' + auth.uid).exists() && root.child('rooms/' + $roomCode + '/submissions/' + $qid + '/A/submitted').val() === true && root.child('rooms/' + $roomCode + '/submissions/' + $qid + '/B/submitted').val() === true))",
+              ".write": "auth != null && !data.exists() && ($slot === 'A' || $slot === 'B') && root.child('rooms/' + $roomCode + '/memberIndex/' + $slot).val() === auth.uid && root.child('rooms/' + $roomCode + '/meta/status').val() !== 'closed' && now < root.child('rooms/' + $roomCode + '/meta/expiresAt').val()",
+              ".validate": "newData.hasChildren(['text', 'skipped', 'submittedAt', 'uid']) && newData.child('uid').val() === auth.uid && newData.parent().parent().parent().child('submissions/' + $qid + '/' + $slot + '/submitted').val() === true && ((newData.child('skipped').val() === true && newData.child('text').val() === '') || (newData.child('skipped').val() === false && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 1800))",
+              "text": {
+                ".validate": "newData.isString() && newData.val().length <= 1800"
+              },
+              "prediction": {
+                ".validate": "newData.isString() && newData.val().length <= 600"
+              },
+              "skipped": {
+                ".validate": "newData.isBoolean()"
+              },
+              "submittedAt": {
+                ".validate": "newData.isNumber()"
+              },
+              "uid": {
+                ".validate": "newData.isString() && newData.val() === auth.uid"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+
+        "reactions": {
+          ".read": "auth != null && data.parent().child('members/' + auth.uid).exists()",
+          "$qid": {
+            ".validate": "$qid.matches(/^q_[0-6]_[0-1]$/)",
+            "$uid": {
+              ".write": "auth != null && $uid === auth.uid && root.child('rooms/' + $roomCode + '/members/' + auth.uid).exists()",
+              ".validate": "newData.isString() && (newData.val() === 'felt' || newData.val() === 'laughed' || newData.val() === 'surprised' || newData.val() === 'talk')"
+            }
+          }
+        },
+
+        "reflections": {
+          ".read": "auth != null && data.parent().child('members/' + auth.uid).exists()",
+          "$cid": {
+            ".validate": "$cid.matches(/^c_[0-6]$/)",
+            "$uid": {
+              ".write": "auth != null && $uid === auth.uid && root.child('rooms/' + $roomCode + '/members/' + auth.uid).exists()",
+              ".validate": "newData.isString() && (newData.val() === 'similar' || newData.val() === 'different' || newData.val() === 'revealing')"
+            }
+          }
+        },
+
+        "finalSubmissions": {
+          ".read": "auth != null && data.parent().child('members/' + auth.uid).exists()",
+          "$slot": {
+            ".write": "auth != null && !data.exists() && ($slot === 'A' || $slot === 'B') && root.child('rooms/' + $roomCode + '/memberIndex/' + $slot).val() === auth.uid && root.child('rooms/' + $roomCode + '/meta/status').val() !== 'closed' && now < root.child('rooms/' + $roomCode + '/meta/expiresAt').val()",
+            ".validate": "newData.hasChildren(['submitted', 'skipped', 'submittedAt']) && newData.child('submitted').val() === true && newData.child('skipped').isBoolean() && newData.child('submittedAt').isNumber() && newData.parent().parent().child('finalThoughts/' + $slot).exists()",
+            "submitted": {
+              ".validate": "newData.val() === true"
+            },
+            "skipped": {
+              ".validate": "newData.isBoolean()"
+            },
+            "submittedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+
+        "finalThoughts": {
+          ".read": false,
+          "$slot": {
+            ".read": "auth != null && ($slot === 'A' || $slot === 'B') && (root.child('rooms/' + $roomCode + '/memberIndex/' + $slot).val() === auth.uid || (root.child('rooms/' + $roomCode + '/members/' + auth.uid).exists() && root.child('rooms/' + $roomCode + '/finalSubmissions/A/submitted').val() === true && root.child('rooms/' + $roomCode + '/finalSubmissions/B/submitted').val() === true))",
+            ".write": "auth != null && !data.exists() && ($slot === 'A' || $slot === 'B') && root.child('rooms/' + $roomCode + '/memberIndex/' + $slot).val() === auth.uid && root.child('rooms/' + $roomCode + '/meta/status').val() !== 'closed' && now < root.child('rooms/' + $roomCode + '/meta/expiresAt').val()",
+            ".validate": "newData.hasChildren(['text', 'skipped', 'submittedAt', 'uid']) && newData.child('uid').val() === auth.uid && newData.parent().parent().child('finalSubmissions/' + $slot + '/submitted').val() === true && ((newData.child('skipped').val() === true && newData.child('text').val() === '') || (newData.child('skipped').val() === false && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 1200))",
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 1200"
+            },
+            "skipped": {
+              ".validate": "newData.isBoolean()"
+            },
+            "submittedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "uid": {
+              ".validate": "newData.isString() && newData.val() === auth.uid"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

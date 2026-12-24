@@ -1,0 +1,170 @@
+/* ==========================================================================
+   THE IN-BETWEEN — Mobile-First Responsive Refinements
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  :root {
+    --topbar-h: 60px;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .topbar__brand-text {
+    display: none;
+  }
+
+  .topbar__presence {
+    padding: 6px 11px;
+    font-size: 0.72rem;
+  }
+
+  .icon-btn {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+  }
+
+  .icon-btn__label {
+    display: none;
+  }
+
+  .stage {
+    padding: calc(var(--topbar-h) + 34px) 16px 46px;
+    justify-content: flex-start;
+  }
+
+  .hero {
+    padding-top: 8vh;
+  }
+
+  .card {
+    padding: 28px 22px;
+    border-radius: 22px;
+  }
+
+  .card--soft {
+    padding: 22px 18px;
+  }
+
+  .reveal-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .answer-card {
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
+
+  .reflection-options {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .reflection-card {
+    text-align: left;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .reflection-card__who {
+    margin-top: 4px;
+  }
+
+  .keepsake-chapter {
+    padding: 22px 18px;
+  }
+
+  .keepsake-q__pair {
+    grid-template-columns: 1fr;
+  }
+
+  .participants-grid {
+    gap: 10px;
+  }
+
+  .participant-tile {
+    padding: 16px 12px;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+
+  .hero__actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero__actions .btn {
+    width: 100%;
+  }
+
+  .invite-box__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .keepsake-actions {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .keepsake-actions .btn {
+    width: 100%;
+  }
+
+  .banner-notice {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .modal-card {
+    padding: 26px 20px;
+  }
+}
+
+@media (max-width: 400px) {
+  .participants-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .display-title {
+    font-size: 2.15rem;
+  }
+
+  .question-text {
+    font-size: 1.32rem;
+  }
+
+  .chapter-badge {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+@media (min-width: 761px) and (max-height: 760px) {
+  .stage {
+    padding-top: calc(var(--topbar-h) + 22px);
+    padding-bottom: 32px;
+  }
+
+  .card {
+    padding: 32px 32px;
+  }
+}
